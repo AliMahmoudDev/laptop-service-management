@@ -24,7 +24,6 @@ import {
 } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete'
-import ViewIcon from '@mui/icons-material/Visibility'
 import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -173,22 +172,28 @@ const ServiceOrdersList = () => {
                 <TableBody>
                   {isLoading ? (
                     <TableRow>
-                      <TableCell colSpan={10} align="center" sx={{ py: 4 }}>
+                      <TableCell colSpan={9} align="center" sx={{ py: 4 }}>
                         Loading…
                       </TableCell>
                     </TableRow>
                   ) : orders.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={10} align="center" sx={{ py: 4, color: 'text.secondary' }}>
+                      <TableCell colSpan={9} align="center" sx={{ py: 4, color: 'text.secondary' }}>
                         No service orders found
                       </TableCell>
                     </TableRow>
                   ) : (
                     orders.map((order) => (
-                      <TableRow key={order.serviceOrderId} hover>
+                      <TableRow
+                        key={order.serviceOrderId}
+                        hover
+                        sx={{ cursor: 'pointer' }}
+                        component={Link}
+                        to={`/service-orders/${order.serviceOrderId}`}
+                      >
                         <TableCell sx={{ fontWeight: 500 }}>{order.tagNo}</TableCell>
                         <TableCell>{order.userName}</TableCell>
-                        <TableCell>{order.contactNumber ?? '—'}</TableCell>
+                        <TableCell>{order.contactNumber ?? '\u2014'}</TableCell>
                         <TableCell>
                           <Typography variant="body2">
                             {[order.brandName, order.productName].filter(Boolean).join(' ')}
@@ -211,23 +216,16 @@ const ServiceOrdersList = () => {
                         <TableCell align="right">{formatPrice(order.estimatedPrice)}</TableCell>
                         <TableCell>{formatDate(order.createdAt)}</TableCell>
                         <TableCell align="right">
-                          <Stack direction="row" spacing={0.5} sx={{ justifyContent: 'flex-end' }}>
-                            <IconButton
-                              size="small"
-                              component={Link}
-                              to={`/service-orders/${order.serviceOrderId}`}
-                              title="View"
-                            >
-                              <ViewIcon sx={{ fontSize: 18 }} />
-                            </IconButton>
-                            <IconButton
-                              size="small"
-                              onClick={() => handleDelete(order.serviceOrderId, order.tagNo)}
-                              title="Delete"
-                            >
-                              <DeleteIcon sx={{ fontSize: 18 }} color="error" />
-                            </IconButton>
-                          </Stack>
+                          <IconButton
+                            size="small"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              handleDelete(order.serviceOrderId, order.tagNo)
+                            }}
+                            title="Delete"
+                          >
+                            <DeleteIcon sx={{ fontSize: 18 }} color="error" />
+                          </IconButton>
                         </TableCell>
                       </TableRow>
                     ))
